@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Porchlight — A YPO Forum</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230057b7'/%3E%3Ccircle cx='16' cy='17' r='7' fill='%23f6c453'/%3E%3Crect x='11' y='5' width='10' height='4' fill='%23f7efe0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+  :root {
+    /* YPO's blue, on a Wes Anderson palette */
+    --blue: #0057b7; --navy: #12305a; --cream: #f7efe0; --paper: #fffaf0;
+    --pink: #f4c9c4; --pink-deep: #d98880; --mustard: #e2a93b; --sky: #b9d8e8; --red: #b5332e;
+    --line: rgba(18,48,90,0.28); --line-soft: rgba(18,48,90,0.14);
+    --head: 'Jost', 'Futura', 'Century Gothic', 'Trebuchet MS', sans-serif;
+    --type: 'Courier Prime', 'Courier New', Courier, monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--cream); color: var(--navy); font-family: var(--head); font-size: 16.5px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--blue); color: var(--cream); }
+  a { color: var(--blue); }
+  button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; font: inherit; }
+  .wrap { max-width: 940px; margin: 0 auto; padding: 0 22px; }
+  .demo { background: var(--mustard); color: var(--navy); text-align: center; font-family: var(--type); font-size: 13px; font-weight: 700; padding: 7px 12px; }
+
+  /* Title card */
+  .card { margin: 26px auto 0; border: 2px solid var(--navy); outline: 1px solid var(--navy); outline-offset: 5px; background: var(--pink); text-align: center; padding: 46px 20px 40px; }
+  .lamp { width: 54px; height: 74px; margin: 0 auto 14px; display: block; }
+  .over { font-size: 12.5px; font-weight: 600; letter-spacing: 0.34em; text-transform: uppercase; }
+  .over::before, .over::after { content: '—'; margin: 0 12px; opacity: 0.6; }
+  h1 { font-weight: 700; font-size: clamp(30px, 10.5vw, 104px); letter-spacing: 0.14em; line-height: 1; margin: 14px 0 12px; padding-left: 0.14em; color: var(--blue); text-transform: uppercase; }
+  .tag { font-family: var(--type); font-style: italic; font-size: 17px; }
+  .intro { max-width: 600px; margin: 34px auto 0; text-align: center; }
+
+  /* Parts */
+  section.part { padding: 54px 0 0; text-align: center; }
+  .part-no { display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 12px; font-weight: 600; letter-spacing: 0.34em; text-transform: uppercase; color: var(--red); }
+  .part-no::before, .part-no::after { content: ''; height: 1px; width: 70px; background: var(--line); }
+  h2 { font-weight: 600; font-size: clamp(26px, 4.6vw, 38px); letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.15; margin: 12px 0 10px; }
+  .part > .wrap > p.say { max-width: 620px; margin: 0 auto 26px; }
+  .note { font-family: var(--type); font-size: 14px; }
+  .locked { opacity: 0.3; pointer-events: none; user-select: none; }
+
+  /* The programme (booked) */
+  .booked { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; text-align: left; }
+  .bk { display: flex; background: var(--paper); border: 2px solid var(--navy); min-height: 132px; }
+  .bk .when { flex: none; width: 96px; background: var(--blue); color: var(--cream); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border-right: 2px dashed var(--cream); }
+  .bk .when small { font-size: 12px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; }
+  .bk .when b { font-size: 44px; font-weight: 700; line-height: 1; }
+  .bk .when i { font-family: var(--type); font-size: 12.5px; }
+  .bk .what { padding: 14px 16px; }
+  .bk .stamp { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--red); border: 1.5px solid var(--red); padding: 1px 7px; transform: rotate(-3deg); margin-bottom: 7px; }
+  .bk h3 { font-size: 18.5px; font-weight: 600; letter-spacing: 0.03em; line-height: 1.2; text-transform: uppercase; }
+  .bk p { font-family: var(--type); font-size: 13.5px; line-height: 1.4; margin-top: 5px; }
+
+  /* Fields */
+  .fields { display: grid; grid-template-columns: 1fr 1fr auto; gap: 14px; align-items: end; max-width: 760px; margin: 0 auto; text-align: left; }
+  label.f { display: block; }
+  label.f span { display: block; font-size: 11.5px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; margin-bottom: 7px; }
+  input[type=text], input[type=email], textarea { width: 100%; background: var(--paper); color: var(--navy); border: 2px solid var(--navy); border-radius: 0; padding: 12px 13px; font-family: var(--type); font-size: 16px; }
+  textarea { min-height: 96px; resize: vertical; max-width: 640px; display: block; margin: 0 auto; }
+  input:focus, textarea:focus, button:focus-visible { outline: 3px solid var(--mustard); outline-offset: 2px; }
+  .btn { background: var(--blue); color: var(--cream); border: 2px solid var(--navy); padding: 12px 26px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; font-size: 14px; cursor: pointer; white-space: nowrap; box-shadow: 4px 4px 0 var(--navy); transition: transform .08s ease, box-shadow .08s ease; }
+  .btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--navy); }
+  .btn:disabled { opacity: 0.55; cursor: default; }
+  .btn.big { font-size: 16px; padding: 17px 40px; }
+  .btn.plain { background: var(--paper); color: var(--navy); }
+  .msg { margin-top: 14px; font-family: var(--type); font-size: 15px; min-height: 23px; }
+  .msg.err { color: var(--red); font-weight: 700; } .msg.ok { color: var(--blue); font-weight: 700; }
+
+  /* Calendars */
+  .periods { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; text-align: left; }
+  .periods.three { grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .cal-title { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid var(--navy); padding-bottom: 5px; margin-bottom: 8px; }
+  .cal-title b { font-size: 21px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+  .cal-title small { font-family: var(--type); font-size: 13px; }
+  .hint { font-family: var(--type); font-size: 14px; line-height: 1.45; min-height: 42px; margin-bottom: 10px; }
+  .hint b { background: var(--mustard); padding: 0 4px; font-weight: 700; }
+  .hint.wide { text-align: center; max-width: 640px; margin: 0 auto 18px; min-height: 0; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .dow { text-align: center; font-size: 10.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; padding-bottom: 2px; }
+  .day { position: relative; aspect-ratio: 1 / 1; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    background: var(--paper); color: var(--navy); border: 1.5px solid var(--navy); font-size: 17px; font-weight: 500; cursor: pointer; }
+  .day small { font-family: var(--type); font-size: 10.5px; height: 12px; line-height: 12px; }
+  .day[aria-pressed=true] { background: var(--blue); color: var(--cream); }
+  .day.star { background: var(--mustard); } .day.star small { font-weight: 700; }
+  .day.near { background: var(--sky); }
+  .day[aria-pressed=true].star, .day[aria-pressed=true].near { background: var(--blue); box-shadow: inset 0 0 0 3px var(--mustard); }
+  .day:disabled { cursor: not-allowed; color: rgba(18,48,90,0.32); border-color: var(--line-soft); background: transparent; }
+  .day:disabled span { text-decoration: line-through; }
+  .periods.three .day:disabled span { text-decoration: none; }
+  .day .ball { position: absolute; top: 1px; right: 2px; font-size: 10px; line-height: 1; }
+  .day.pulse { animation: pulse 1.1s ease-in-out 4; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 5px var(--red); } }
+  @media (prefers-reduced-motion: reduce) { .day.pulse { animation: none; box-shadow: 0 0 0 4px var(--red); } }
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; margin-top: 20px; font-family: var(--type); font-size: 13.5px; }
+  .legend i { display: inline-block; width: 14px; height: 14px; margin-right: 7px; vertical-align: -2px; border: 1.5px solid var(--navy); }
+  .l-on { background: var(--blue); } .l-star { background: var(--mustard); } .l-near { background: var(--sky); } .l-off { border-color: var(--line-soft) !important; }
+
+  /* Ball games */
+  .games { margin-top: 28px; border: 2px solid var(--navy); background: var(--paper); padding: 18px 18px 20px; }
+  .games h3 { font-size: 13px; font-weight: 600; letter-spacing: 0.26em; text-transform: uppercase; margin-bottom: 4px; }
+  .games p { font-family: var(--type); font-size: 13.5px; margin-bottom: 12px; }
+  .game-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+  .game { background: var(--cream); color: var(--navy); border: 1.5px solid var(--navy); padding: 6px 10px; font-family: var(--type); font-size: 13px; cursor: pointer; }
+  .game[aria-pressed=true] { background: var(--blue); color: var(--cream); }
+
+  /* Choices */
+  .choices { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .choice { background: var(--paper); color: var(--navy); border: 2px solid var(--navy); padding: 10px 28px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; font-size: 14px; cursor: pointer; }
+  .choice[aria-pressed=true] { background: var(--blue); color: var(--cream); }
+  #host-where-wrap { max-width: 640px; margin: 18px auto 0; text-align: left; }
+
+  /* Send */
+  .send { padding: 60px 0 40px; text-align: center; }
+  .panel { display: none; max-width: 700px; margin: 0 auto 30px; padding: 26px; border: 2px solid var(--navy); outline: 1px solid var(--navy); outline-offset: 4px; background: var(--paper); }
+  .panel h3 { font-size: 22px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.2; margin-bottom: 8px; }
+  .panel p, .panel li { font-family: var(--type); font-size: 15px; }
+  .panel ul { list-style: none; margin: 10px 0; } .panel li { margin-bottom: 6px; } .panel li b { background: var(--mustard); padding: 0 4px; }
+  .panel.warn { background: var(--pink); }
+  .panel .acts { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+  footer { border-top: 2px solid var(--navy); margin-top: 30px; padding: 22px 0 60px; text-align: center; font-family: var(--type); font-size: 13.5px; }
+
+  @media (max-width: 820px) {
+    .booked, .periods, .periods.three { grid-template-columns: 1fr; } .periods.three { gap: 30px; }
+    .periods > div { max-width: 480px; width: 100%; margin: 0 auto; }
+  }
+  @media (max-width: 640px) {
+    .fields { grid-template-columns: 1fr; } .card { padding: 34px 14px 30px; outline-offset: 3px; }
+    .over { font-size: 11px; letter-spacing: 0.22em; } .over::before, .over::after { content: none; }
+    h1 { letter-spacing: 0.06em; padding-left: 0.06em; } .part-no::before, .part-no::after { width: 34px; }
+    .bk .when { width: 80px; } .bk .when b { font-size: 36px; } .cal-grid { gap: 4px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="demo" id="demo-banner" hidden>Preview mode — answers stay in this browser and no e-mail is sent.</div>
+
+<main>
+  <div class="wrap">
+    <header class="card">
+      <svg class="lamp" viewBox="0 0 54 74" aria-hidden="true">
+        <path d="M27 2v8" stroke="#12305a" stroke-width="2.5" fill="none"/>
+        <path d="M14 18h26l-4-8H18z" fill="#0057b7" stroke="#12305a" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M13 18h28l-4 34H17z" fill="#f6c453" stroke="#12305a" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M27 18v34M20 18l2.5 34M34 18l-2.5 34" stroke="#12305a" stroke-width="1.3" fill="none"/>
+        <path d="M17 52h20l-3 8H20z" fill="#0057b7" stroke="#12305a" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="27" cy="66" r="3" fill="#b5332e" stroke="#12305a" stroke-width="2"/>
+      </svg>
+      <div class="over">A YPO Forum · Toronto</div>
+      <h1>Porchlight</h1>
+      <div class="tag">The forum calendar, in five short parts.</div>
+    </header>
+    <p class="intro">Four gatherings are already on the books. What I need from you now: the days you can do in <b>May</b> and <b>June</b>, and the weekends that suit you for our <b>summer party</b>.</p>
+  </div>
+
+  <section class="part"><div class="wrap">
+    <div class="part-no">The programme</div>
+    <h2>Already on the books</h2>
+    <div class="booked" id="booked" aria-label="Booked gatherings"></div>
+  </div></section>
+
+  <section class="part"><div class="wrap">
+    <div class="part-no">Part one</div>
+    <h2>Who goes there?</h2>
+    <p class="say">Your e-mail, so I can match you to the forum, and your first name.</p>
+    <form class="fields" id="who" novalidate>
+      <label class="f"><span>E-mail</span><input type="email" id="email" autocomplete="email" placeholder="you@company.com" required></label>
+      <label class="f"><span>First name</span><input type="text" id="first" autocomplete="given-name" placeholder="First name" maxlength="40" required></label>
+      <button class="btn" id="who-btn" type="submit">Continue</button>
+    </form>
+    <div class="msg" id="who-msg" role="status"></div>
+  </div></section>
+
+  <div id="rest" class="locked" aria-disabled="true">
+    <section class="part"><div class="wrap">
+      <div class="part-no">Part two</div>
+      <h2>Forum meetings in May &amp; June</h2>
+      <p class="say">Tap every weekday you could do. We are trying to land all of us on one day each month, so the <b>gold</b> days matter most: they already work for everyone who has answered.</p>
+      <div class="periods" id="forum"></div>
+      <div class="legend">
+        <span><i class="l-on"></i>Works for me</span>
+        <span><i class="l-star"></i>★ Works for everyone so far</span>
+        <span><i class="l-near"></i>Closest so far</span>
+        <span>“3/5” = three of the five who answered can make it</span>
+      </div>
+    </div></section>
+
+    <section class="part"><div class="wrap">
+      <div class="part-no">Part three</div>
+      <h2>The summer party</h2>
+      <p class="say">One weekend day, June through August. Tap every Saturday and Sunday that could work. A ⚾ marks a day the Blue Jays are at home, should we care to make an afternoon of it.</p>
+      <div class="hint wide" id="summer-hint"></div>
+      <div class="periods three" id="summer"></div>
+      <div class="games">
+        <h3>⚾ Blue Jays at home, summer weekends</h3>
+        <p>Rogers Centre. Tap a game to add that day.</p>
+        <div class="game-list" id="games"></div>
+      </div>
+    </div></section>
+
+    <section class="part"><div class="wrap">
+      <div class="part-no">Part four</div>
+      <h2>Would you host?</h2>
+      <p class="say">I would be interested in hosting a forum meeting.</p>
+      <div class="choices" id="host">
+        <button type="button" class="choice" data-host="yes" aria-pressed="false">Yes</button>
+        <button type="button" class="choice" data-host="no" aria-pressed="false">No</button>
+      </div>
+      <label class="f" id="host-where-wrap" hidden><span>Where?</span>
+        <input type="text" id="host-where" maxlength="200" placeholder="e.g. our boardroom, or the back garden"></label>
+    </div></section>
+
+    <section class="part"><div class="wrap">
+      <div class="part-no">Part five</div>
+      <h2>Away &amp; unavailable</h2>
+      <p class="say">Any trips or dates you already know you are out for? If something comes up later, write me at <a href="mailto:luke@shed.vc">luke@shed.vc</a>.</p>
+      <textarea id="ooo" maxlength="600" placeholder="e.g. May 14–21 (family trip), the last week of July"></textarea>
+    </div></section>
+
+    <div class="send"><div class="wrap">
+      <div class="panel" id="done" role="status"><h3 id="done-h"></h3><p id="done-p"></p></div>
+      <div class="panel warn" id="streak" role="alert">
+        <h3>Are you sure none of these can work?</h3>
+        <p id="streak-p"></p>
+        <ul id="streak-list"></ul>
+        <p>Even one of them keeps a date alive for the whole forum.</p>
+        <div class="acts">
+          <button class="btn" id="streak-show" type="button">Show me those days</button>
+          <button class="btn plain" id="streak-send" type="button">Send anyway</button>
+        </div>
+      </div>
+      <button class="btn big" id="submit" type="button">Send my answers</button>
+      <div class="msg" id="submit-msg" role="status"></div>
+    </div></div>
+  </div>
+</main>
+
+<footer><div class="wrap">Porchlight · A YPO Forum · Questions to <a href="mailto:luke@shed.vc">luke@shed.vc</a></div></footer>
+
+<script src="jays.js"></script>
+<script>
+/* The Google Apps Script web-app URL (see _backend/Code.gs). While it is empty, on a local
+   preview, or with ?demo, the page runs on this browser's storage and never calls the backend. */
+const LIVE_API = '';
+const DEMO = new URLSearchParams(location.search).has('demo');
+const API_URL = DEMO || !LIVE_API || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? '' : LIVE_API;
+const STORE = DEMO ? 'porchlight-tour' : 'porchlight-demo';
+const JAYS = window.JAYS || {};
+
+// Shown at once; replaced by whatever the backend says is booked.
+const BOOKED = [
+  { month: '2026-12', title: 'Forum meeting and spousal dinner', date: '2026-12-16', time: 'Forum 12:00 – 5:00pm · dinner from 5:00pm', location: 'Forum at Jay’s house (address in WhatsApp) · dinner at Elora Mill', note: '' },
+  { month: '2027-01', title: 'The California Porchlights — a YPO retreat', date: '2027-01-12', time: 'through Friday, January 15', location: 'California', note: '' },
+  { month: '2027-02', title: 'Forum meeting', date: '2027-02-23', time: '12:00 – 10:00pm', location: 'CitiBank', note: '' },
+  { month: '2027-03', title: 'Forum meeting', date: '2027-03-30', time: '12:00 – 5:00pm', location: 'Location to be confirmed', note: '' },
+];
+
+// What is being scheduled. Forum months take weekdays; the summer party takes weekends.
+const PERIODS = [
+  { key: '2027-05', name: 'May', months: [[2027, 4]], weekend: false, box: 'forum' },
+  { key: '2027-06', name: 'June', months: [[2027, 5]], weekend: false, box: 'forum' },
+  { key: 'summer', name: 'Summer party', months: [[2027, 5], [2027, 6], [2027, 7]], weekend: true, box: 'summer' },
+];
+const OFF = new Set(); // extra blocked dates, if any
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = (n) => String(n).padStart(2, '0');
+const mkey = (y, m) => `${y}-${pad(m + 1)}`;
+const at = (k) => new Date(k + 'T12:00:00');
+const isWeekend = (k) => at(k).getDay() % 6 === 0;
+const inP = (p, k) => p.months.some(([y, m]) => k.startsWith(mkey(y, m))) && isWeekend(k) === p.weekend;
+const nice = (k) => at(k).toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' });
+const inText = (p) => p.key === 'summer' ? 'the summer party' : p.name;
+
+let me = null;                 // { email, first }
+let state = { counts: {}, answered: {}, events: [] };
+let picks = new Set();         // every date picked, across all periods
+let saved = new Set();         // my dates as the server has them (so I'm not counted among "the others")
+let host = null;               // true / false / null = not answered
+let pulse = new Set();         // dates to flash after the "are you sure?" prompt
+const acked = new Set();       // periods where they saw the prompt and chose to send anyway
+
+/* ---------- API (real or preview) ---------- */
+async function api(action, payload = {}) {
+  if (!API_URL) return demo(action, payload);
+  const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, ...payload }) });
+  return r.json();
+}
+function demo(action, p) {
+  let db = {};
+  try { db = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (e) {}
+  const pub = () => {
+    const s = { counts: {}, answered: {}, events: BOOKED };
+    PERIODS.forEach((q) => { s.answered[q.key] = Object.values(db).filter((r) => (r.later || []).some((d) => inP(q, d))).length; });
+    Object.values(db).forEach((r) => (r.later || []).forEach((d) => { s.counts[d] = (s.counts[d] || 0) + 1; }));
+    return s;
+  };
+  const key = (p.email || '').trim().toLowerCase();
+  if (action === 'state') return { ok: true, state: pub() };
+  if (action === 'verify') return { ok: true, state: pub(), me: db[key] || null };
+  if (action === 'submit') {
+    db[key] = { first: p.first, later: p.later, host: p.host, hostWhere: p.hostWhere, ooo: p.ooo };
+    try { localStorage.setItem(STORE, JSON.stringify(db)); } catch (e) {}
+    return { ok: true, state: pub(), me: db[key] };
+  }
+  return { ok: false, error: 'unknown' };
+}
+
+/* ---------- where everyone else stands ---------- */
+function others(p) {
+  const mine = [...saved].some((d) => inP(p, d)) ? 1 : 0;
+  const n = Math.max(0, ((state.answered || {})[p.key] || 0) - mine);
+  const count = (k) => Math.max(0, (state.counts[k] || 0) - (saved.has(k) ? 1 : 0));
+  const keys = Object.keys(state.counts).filter((k) => inP(p, k) && count(k) > 0 && !OFF.has(k)).sort();
+  const viable = n ? keys.filter((k) => count(k) >= n) : [];
+  const top = keys.reduce((m, k) => Math.max(m, count(k)), 0);
+  return { n, count, viable, near: n && !viable.length ? keys.filter((k) => count(k) === top) : [], top };
+}
+// Periods where the forum has a date that works for everyone, and my picks would end that.
+function brokenStreaks() {
+  return PERIODS.map((p) => {
+    const o = others(p), mine = [...picks].filter((d) => inP(p, d));
+    return mine.length && o.viable.length && !acked.has(p.key) && !mine.some((d) => o.viable.includes(d)) ? { p, n: o.n, viable: o.viable } : null;
+  }).filter(Boolean);
+}
+
+/* ---------- rendering ---------- */
+function renderBooked() {
+  const list = state.events && state.events.length ? state.events : BOOKED;
+  $('booked').innerHTML = list.map((e) => {
+    const d = at(e.date);
+    return `<div class="bk"><div class="when"><small>${d.toLocaleDateString('en-CA', { month: 'short' })}</small><b>${d.getDate()}</b><i>${d.toLocaleDateString('en-CA', { weekday: 'short' })} · ${d.getFullYear()}</i></div>
+      <div class="what"><span class="stamp">Booked</span><h3>${esc(e.title)}</h3>
+      <p>${[e.time, e.location, e.note].filter(Boolean).map(esc).join('<br>')}</p></div></div>`;
+  }).join('');
+}
+
+function hintFor(p, o) {
+  if (!me) return '';
+  const what = p.weekend ? 'day' : 'date';
+  return !o.n ? `Nobody else has answered ${p.weekend ? 'for the party' : 'for ' + p.name} yet — pick everything you can do.`
+    : o.viable.length ? `<b>★ ${o.viable.length === 1 ? `One ${what} works` : `${o.viable.length} ${what}s work`} for all ${o.n} who have answered.</b> Please pick ${o.viable.length === 1 ? 'it if you can' : 'as many as you can'}.`
+    : `No single ${what} works for all ${o.n} who have answered yet. Closest: <b>${o.near.slice(0, 3).map(nice).join(', ')}</b> (${o.top} of ${o.n}).`;
+}
+
+function calendar(p, y, m, o, withHint) {
+  const first = new Date(y, m, 1).getDay(), n = new Date(y, m + 1, 0).getDate(), pre = mkey(y, m) + '-';
+  const month = new Date(y, m, 1).toLocaleDateString('en-CA', { month: 'long' });
+  let cells = '<div></div>'.repeat(first), picked = 0;
+  for (let d = 1; d <= n; d++) {
+    const k = pre + pad(d), off = !inP(p, k) || OFF.has(k), on = picks.has(k), c = o.count(k);
+    const star = !off && o.viable.includes(k), near = !off && o.near.includes(k), game = p.weekend && JAYS[k];
+    if (on && !off) picked++;
+    cells += `<button type="button" class="day${star ? ' star' : near ? ' near' : ''}${pulse.has(k) ? ' pulse' : ''}" data-date="${k}" aria-pressed="${on && !off}" ${off ? 'disabled' : ''}
+        aria-label="${month} ${d}${off ? ', not offered' : ''}${game ? `, Blue Jays at home against the ${game.opp}` : ''}${star ? ', works for everyone who has answered so far' : !off && o.n ? `, ${c} of ${o.n} can make it` : ''}">
+        ${game && !off ? '<i class="ball" aria-hidden="true">⚾</i>' : ''}<span>${d}</span><small>${off || !o.n || !c ? '' : (star ? '★' : '') + c + '/' + o.n}</small></button>`;
+  }
+  return `<div><div class="cal-title"><b>${month}</b><small>${picked} picked</small></div>
+      ${withHint ? `<div class="hint">${hintFor(p, o)}</div>` : ''}
+      <div class="cal-grid">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d) => `<div class="dow">${d}</div>`).join('')}${cells}</div></div>`;
+}
+
+function renderCals() {
+  const none = { n: 0, viable: [], near: [], count: () => 0 };
+  const html = { forum: '', summer: '' };
+  PERIODS.forEach((p) => {
+    const o = me ? others(p) : none;
+    p.months.forEach(([y, m]) => { html[p.box] += calendar(p, y, m, o, !p.weekend); });
+    if (p.weekend) $('summer-hint').innerHTML = hintFor(p, o);
+  });
+  $('forum').innerHTML = html.forum; $('summer').innerHTML = html.summer;
+  $('games').innerHTML = Object.keys(JAYS).sort().map((k) =>
+    `<button type="button" class="game" data-date="${k}" aria-pressed="${picks.has(k)}">${nice(k)} · ${esc(JAYS[k].opp)} · ${esc(JAYS[k].time)}</button>`).join('');
+}
+function renderHost() {
+  document.querySelectorAll('#host .choice').forEach((b) => b.setAttribute('aria-pressed', host === (b.dataset.host === 'yes')));
+  $('host-where-wrap').hidden = host !== true;
+}
+function render() { renderBooked(); renderCals(); renderHost(); }
+
+/* ---------- interaction ---------- */
+function say(id, text, kind) { const m = $(id); m.textContent = text; m.className = 'msg' + (kind ? ' ' + kind : ''); }
+const ERR = {
+  not_member: 'That e-mail isn’t on the Porchlight list. Try the address your forum invites go to, or write luke@shed.vc.',
+  bad_input: 'Please check your e-mail and first name.',
+};
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.day, .game');
+  if (!b || b.disabled || !me) return;
+  const k = b.dataset.date;
+  picks.has(k) ? picks.delete(k) : picks.add(k);
+  pulse.clear(); $('streak').style.display = 'none';
+  PERIODS.forEach((p) => { if (inP(p, k)) acked.delete(p.key); }); // changing a period's dates re-arms its prompt
+  renderCals();
+});
+$('host').addEventListener('click', (e) => {
+  const b = e.target.closest('.choice'); if (!b) return;
+  host = b.dataset.host === 'yes'; renderHost();
+  if (host) $('host-where').focus();
+});
+
+// Start checking the e-mail in the background as soon as it looks complete, so "Continue" rarely waits.
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+let pre = { email: '', promise: null }, preTimer = null;
+function prefetch() {
+  const email = $('email').value.trim().toLowerCase();
+  if (!EMAIL_RE.test(email) || pre.email === email) return;
+  const promise = api('verify', { email, first: $('first').value.trim() || '-' });
+  pre = { email, promise };
+  Promise.resolve(promise).catch(() => { if (pre.promise === promise) pre = { email: '', promise: null }; });
+}
+$('email').addEventListener('blur', prefetch);
+$('email').addEventListener('input', () => { clearTimeout(preTimer); preTimer = setTimeout(prefetch, 600); });
+
+$('who').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = $('email').value.trim().toLowerCase(), first = $('first').value.trim();
+  if (!EMAIL_RE.test(email)) return say('who-msg', 'Please enter a valid e-mail address.', 'err');
+  if (!first) return say('who-msg', 'Please enter your first name.', 'err');
+  $('who-btn').disabled = true; say('who-msg', 'Checking the list…');
+  try {
+    prefetch();
+    const r = await (pre.email === email && pre.promise ? pre.promise : api('verify', { email, first }));
+    pre = { email: '', promise: null };
+    if (!r.ok) return say('who-msg', ERR[r.error] || 'Something went wrong. Please try again.', 'err');
+    me = { email, first };
+    state = r.state || state;
+    if (r.me) {
+      const valid = (d) => PERIODS.some((p) => inP(p, d)) && !OFF.has(d);
+      picks = new Set((r.me.later || []).filter(valid));
+      saved = new Set(r.me.later || []);
+      host = r.me.host === true ? true : r.me.host === false ? false : null;
+      $('host-where').value = r.me.hostWhere || ''; $('ooo').value = r.me.ooo || '';
+      say('who-msg', `Welcome back, ${first}. Your earlier answers are loaded — change anything and send again.`, 'ok');
+      $('submit').textContent = 'Update my answers';
+    } else say('who-msg', `Thank you, ${first}. Onward.`, 'ok');
+    $('rest').classList.remove('locked'); $('rest').removeAttribute('aria-disabled');
+    render();
+  } catch (err) { say('who-msg', 'Couldn’t reach the server. Please try again in a moment.', 'err'); }
+  finally { $('who-btn').disabled = false; }
+});
+
+// If they edit their e-mail after verifying, lock the rest again.
+$('email').addEventListener('input', () => {
+  if (!me) return;
+  me = null; picks = new Set(); saved = new Set(); host = null; pulse.clear(); acked.clear();
+  $('host-where').value = ''; $('ooo').value = '';
+  $('done').style.display = 'none'; $('streak').style.display = 'none'; $('submit').textContent = 'Send my answers';
+  $('rest').classList.add('locked'); $('rest').setAttribute('aria-disabled', 'true');
+  say('who-msg', ''); render();
+});
+
+$('submit').addEventListener('click', async () => {
+  if (!me) return;
+  // Would these answers leave a period with no date that works for everyone? Ask once before sending.
+  const broken = brokenStreaks();
+  if (broken.length) {
+    $('streak-p').textContent = 'Right now the forum has at least one day that works for everyone who has answered. With the days you picked, it would have none.';
+    $('streak-list').innerHTML = broken.map((b) => `<li>${esc(b.p.name)} — works for all ${b.n} so far: <b>${b.viable.map(nice).join(', ')}</b></li>`).join('');
+    pulse = new Set(broken.flatMap((b) => b.viable));
+    renderCals();
+    $('streak').style.display = 'block'; $('done').style.display = 'none'; say('submit-msg', '');
+    $('streak').scrollIntoView({ block: 'center' });
+    return;
+  }
+  $('streak').style.display = 'none'; pulse.clear();
+  $('submit').disabled = true; say('submit-msg', 'Sending… a few seconds.');
+  try {
+    const r = await api('submit', {
+      email: me.email, first: $('first').value.trim() || me.first, later: [...picks].sort(),
+      host: host === true, hostWhere: host === true ? $('host-where').value.trim() : '', ooo: $('ooo').value.trim(),
+    });
+    if (r.state) state = r.state;
+    if (!r.ok) { render(); return say('submit-msg', ERR[r.error] || 'Something went wrong. Please try again.', 'err'); }
+    saved = new Set((r.me && r.me.later) || [...picks]);
+    render(); say('submit-msg', '');
+    const todo = PERIODS.filter((p) => ![...picks].some((d) => inP(p, d))).map(inText);
+    $('done-h').textContent = `Thank you, ${me.first}.`;
+    $('done-p').textContent = todo.length ? `Your answers are saved. Still to add when you can: ${todo.join(', ')}.` : 'Your answers are saved for May, June and the summer party. Splendid.';
+    $('done').style.display = 'block'; $('submit').textContent = 'Update my answers';
+  } catch (err) { say('submit-msg', 'Couldn’t reach the server. Please try again in a moment.', 'err'); }
+  finally { $('submit').disabled = false; }
+});
+$('streak-show').addEventListener('click', () => {
+  const first = document.querySelector('.day.pulse');
+  if (first) first.scrollIntoView({ block: 'center' });
+});
+$('streak-send').addEventListener('click', () => { brokenStreaks().forEach((b) => acked.add(b.p.key)); $('submit').click(); });
+
+/* ---------- boot ---------- */
+async function refresh() {
+  try { const r = await api('state'); if (r.ok) { state = r.state; render(); } } catch (e) {}
+}
+if (!API_URL) $('demo-banner').hidden = false;
+if (DEMO) {
+  // A made-up forum, reset on every load.
+  const g = (first, later) => ({ first, later });
+  try { localStorage.setItem(STORE, JSON.stringify({
+    'avery@example.com': g('Avery', ['2027-05-11', '2027-05-12', '2027-05-18', '2027-06-08', '2027-06-15', '2027-06-12', '2027-07-17', '2027-07-24', '2027-08-07']),
+    'blake@example.com': g('Blake', ['2027-05-11', '2027-05-18', '2027-05-19', '2027-06-15', '2027-06-16', '2027-07-17', '2027-07-18', '2027-08-21']),
+    'casey@example.com': g('Casey', ['2027-05-04', '2027-05-11', '2027-05-18', '2027-06-08', '2027-06-09', '2027-07-17', '2027-08-07']),
+  })); } catch (e) {}
+  $('demo-banner').textContent = 'Demo — a made-up forum. Nothing you do here is saved or sent.';
+  $('email').value = 'alex@example.com'; $('first').value = 'Alex';
+}
+render();
+refresh();
+setInterval(() => { if (!document.hidden) refresh(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+// Arrived from a reminder e-mail (?m=…): let the dashboard know the link was used.
+const mailId = new URLSearchParams(location.search).get('m');
+if (mailId && /^[a-f0-9]{32}$/.test(mailId) && API_URL) api('click', { id: mailId }).catch(() => {});
+</script>
+</body>
+</html>

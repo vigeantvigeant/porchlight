@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Porchlight — Dashboard</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230057b7'/%3E%3Ccircle cx='16' cy='17' r='7' fill='%23f6c453'/%3E%3Crect x='11' y='5' width='10' height='4' fill='%23f7efe0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<style>
+  :root {
+    /* Same variable names as the app this was adapted from; the values are Porchlight's. */
+    --teal: #f7efe0; --teal-deep: #fffaf0; --teal-lift: #efe3cc; --tan: #0057b7; --tan-deep: #12305a;
+    --cream: #12305a; --grey: #5d6b80; --hair: rgba(18,48,90,0.3); --hair-soft: rgba(18,48,90,0.16);
+    --warn: #b5332e; --good: #1f7a4d; --mustard: #e2a93b; --pink: #f4c9c4;
+    --serif: 'Jost', 'Futura', 'Century Gothic', sans-serif;
+    --sans: 'Jost', 'Futura', 'Century Gothic', sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { background: var(--teal); color: var(--cream); font-family: var(--sans); font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  a { color: var(--tan); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  header { border-bottom: 1px solid var(--hair); }
+  .top { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+  .brand { font-family: var(--serif); font-size: 26px; font-weight: 500; margin-right: auto; }
+  .brand .bar { color: var(--tan-deep); margin: 0 10px; } .brand i { color: var(--tan); }
+  .who { color: var(--grey); font-size: 13px; }
+  .demo { background: var(--tan); color: var(--teal); text-align: center; font-size: 13px; font-weight: 600; padding: 7px 12px; }
+
+  h1 { font-family: var(--serif); font-weight: 500; font-size: 40px; line-height: 1.1; }
+  h2 { font-family: var(--serif); font-weight: 500; font-size: 30px; line-height: 1.15; }
+  h3 { font-family: var(--serif); font-weight: 500; font-size: 23px; line-height: 1.15; }
+  .eyebrow { font-size: 11.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--tan-deep); }
+  .sub { color: rgba(18,48,90,0.72); max-width: 720px; margin-top: 6px; }
+  section { border-top: 1px solid var(--hair); padding: 36px 0; }
+  .muted { color: var(--grey); } .small { font-size: 13px; }
+
+  .btn { background: var(--tan); color: var(--teal); border: 0; border-radius: 4px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .btn.ghost { background: transparent; color: var(--tan); border: 1px solid var(--hair); font-weight: 500; }
+  .btn.sm { padding: 6px 11px; font-size: 13px; }
+  .btn:disabled { opacity: 0.5; cursor: default; }
+  @media (hover: hover) { .btn:hover:not(:disabled) { background: var(--cream); } .btn.ghost:hover:not(:disabled) { background: transparent; border-color: var(--tan); } }
+  input[type=text], input[type=email], input[type=password], input[type=date], textarea {
+    width: 100%; background: var(--teal-deep); color: var(--cream); border: 1px solid var(--hair); border-radius: 4px; padding: 11px 12px; font: inherit; color-scheme: dark;
+  }
+  input:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--tan); outline-offset: 2px; }
+  label.f { display: block; margin-top: 14px; }
+  label.f span { display: block; font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tan); margin-bottom: 6px; font-weight: 600; }
+  .msg { margin-top: 12px; font-size: 14px; min-height: 21px; } .msg.err { color: var(--warn); } .msg.ok { color: var(--good); }
+
+  /* Sign-in */
+  .login { max-width: 420px; margin: 70px auto; padding: 0 24px; }
+  .login p { color: rgba(18,48,90,0.72); margin-top: 8px; }
+  .login .btn { margin-top: 20px; width: 100%; padding: 13px; }
+  .linkbtn { background: none; border: 0; color: var(--tan); font: inherit; text-decoration: underline; cursor: pointer; margin-top: 18px; padding: 0; }
+
+  /* Tiles */
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 24px; }
+  .tile { background: var(--teal-deep); border: 1px solid var(--hair-soft); border-radius: 4px; padding: 18px; }
+  .tile b { display: block; font-family: var(--serif); font-weight: 500; font-size: 40px; line-height: 1.05; margin: 6px 0 2px; }
+  .tile small { color: var(--grey); font-size: 13px; }
+
+  /* Events */
+  .events { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-top: 20px; }
+  .ev { background: var(--teal-deep); border: 1px solid var(--hair-soft); border-radius: 4px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; }
+  .ev.on { border-color: var(--tan-deep); }
+  .pill { display: inline-block; font-size: 10.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; border-radius: 3px; padding: 2px 7px; border: 1px solid var(--hair); color: var(--grey); }
+  .pill.on { background: var(--tan); color: var(--teal); border-color: var(--tan); }
+  .pill.warn { color: var(--warn); border-color: rgba(181,51,46,0.6); } .pill.good { color: var(--good); border-color: rgba(31,122,77,0.6); }
+  .ev h3 { margin-top: 8px; } .ev .t { color: var(--tan); } .ev .w { color: rgba(18,48,90,0.72); font-size: 13.5px; }
+  .ev .btn { align-self: flex-start; margin-top: 10px; }
+
+  /* Months */
+  table { width: 100%; border-collapse: collapse; margin-top: 18px; }
+  th { text-align: left; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tan-deep); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--hair); white-space: nowrap; }
+  td { padding: 12px 10px; border-bottom: 1px solid var(--hair-soft); vertical-align: top; }
+  .scroll { overflow-x: auto; }
+  .bar { height: 8px; background: var(--teal-lift); border-radius: 4px; overflow: hidden; min-width: 120px; margin-top: 7px; }
+  .bar i { display: block; height: 100%; background: var(--tan); }
+  .num { font-family: var(--serif); font-size: 22px; white-space: nowrap; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { font-size: 12.5px; border: 1px solid var(--hair); border-radius: 3px; padding: 2px 7px; white-space: nowrap; }
+  .chip.all { background: var(--tan); color: var(--teal); border-color: var(--tan); font-weight: 600; }
+
+  /* Members */
+  .bar-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 18px; }
+  .dots { display: flex; gap: 4px; }
+  .dot { width: 26px; height: 22px; border-radius: 3px; border: 1px dashed var(--hair); font-size: 10px; display: flex; align-items: center; justify-content: center; color: var(--grey); }
+  .dot.on { background: var(--tan); border: 1px solid var(--tan); color: var(--teal); font-weight: 600; }
+  td.name b { font-weight: 600; display: block; } td.name span { color: var(--grey); font-size: 12.5px; }
+  td .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--tan); }
+
+  /* Modal */
+  .veil { position: fixed; inset: 0; background: rgba(18,48,90,0.55); display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow-y: auto; z-index: 10; }
+  .modal { background: var(--teal); border: 1px solid var(--tan-deep); border-radius: 6px; padding: 26px; width: 100%; max-width: 860px; }
+  .modal.narrow { max-width: 620px; }
+  .modal pre { white-space: pre-wrap; font: inherit; font-size: 14px; background: var(--teal-deep); border: 1px solid var(--hair-soft); border-radius: 4px; padding: 16px; margin-top: 14px; max-height: 46vh; overflow-y: auto; }
+  .modal .foot { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; flex-wrap: wrap; align-items: center; }
+  .months { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-top: 18px; }
+  .cal-title { font-family: var(--serif); font-size: 21px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: baseline; }
+  .cal-title small { font-family: var(--sans); font-size: 12px; color: var(--grey); }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .dow { text-align: center; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--grey); }
+  .day { min-height: 36px; background: var(--teal-lift); color: var(--cream); border: 1px solid var(--hair-soft); border-radius: 4px; font: inherit; font-size: 14px; cursor: pointer; }
+  .day[aria-pressed=true] { background: var(--tan); color: var(--teal); border-color: var(--tan); font-weight: 600; }
+  .day:disabled { cursor: not-allowed; color: rgba(147,149,152,0.5); border-style: dashed; background: transparent; text-decoration: line-through; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+
+  /* Find a date */
+  .find { display: grid; grid-template-columns: minmax(300px, 400px) 1fr; gap: 30px; margin-top: 20px; align-items: start; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 18px; }
+  .tab { background: var(--teal-lift); color: var(--cream); border: 1px solid var(--hair); border-radius: 4px; padding: 8px 14px; font: inherit; cursor: pointer; }
+  .tab small { color: var(--grey); margin-left: 6px; } .tab.warn small { color: var(--warn); } .tab.good small { color: var(--good); }
+  .tab[aria-pressed=true] { background: var(--tan); color: var(--teal); border-color: var(--tan); font-weight: 600; }
+  .tab[aria-pressed=true] small { color: rgba(247,239,224,0.75); }
+  .heat .day { min-height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; cursor: pointer; }
+  .heat .day small { font-size: 10.5px; color: var(--tan); }
+  .heat .day.all { border-color: var(--good); } .heat .day.all small { color: var(--good); font-weight: 600; }
+  .heat .day[aria-pressed=true] small { color: rgba(247,239,224,0.8); }
+  .close-list { margin-top: 18px; display: grid; gap: 6px; }
+  .close-list button { text-align: left; background: transparent; color: var(--cream); border: 1px solid var(--hair-soft); border-radius: 4px; padding: 8px 11px; font: inherit; font-size: 13.5px; cursor: pointer; }
+  .close-list button[aria-pressed=true] { border-color: var(--tan); background: var(--teal-deep); }
+  .close-list b { color: var(--tan); } .close-list span { color: var(--warn); }
+  .grp { margin-top: 16px; } .grp .eyebrow { margin-bottom: 7px; }
+  .person { border-left: 2px solid var(--warn); padding: 3px 0 3px 11px; margin-bottom: 9px; }
+  .person.quiet { border-color: var(--grey); }
+  .person b { font-weight: 600; } .person div { color: rgba(18,48,90,0.7); font-size: 13px; }
+  .draft { margin-top: 22px; padding: 18px; border: 1px solid var(--hair); border-radius: 4px; background: var(--teal-deep); }
+  .draft textarea { min-height: 230px; resize: vertical; font-size: 14px; }
+  .to { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; } .to label { display: flex; gap: 7px; align-items: center; font-size: 14px; }
+
+  h1, h2, h3 { text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+  h1 { font-size: 34px; } h2 { font-size: 25px; } h3 { font-size: 19px; }
+  .brand { text-transform: uppercase; letter-spacing: 0.2em; font-weight: 700; color: var(--tan); font-size: 22px; }
+  .brand i { font-style: normal; font-weight: 500; color: var(--cream); letter-spacing: 0.16em; font-size: 13px; margin-left: 12px; }
+  header { border-bottom: 2px solid var(--cream); background: var(--pink); }
+  .tile, .ev, .draft, .modal, input, textarea, .btn, .tab, .chip, .pill, .day, .dot { border-radius: 0 !important; }
+  .tile, .ev { border: 1.5px solid var(--cream); } .ev.on { background: var(--pink); }
+  .tile b, .num { font-weight: 600; } .tile b { color: var(--tan); }
+  .chip.all, .heat .day.all { background: var(--mustard); color: var(--cream); border-color: var(--cream); }
+  .heat .day.all small, .heat .day small { color: var(--cream); }
+  .ball { font-size: 10px; }
+  .demo { background: var(--mustard); color: var(--cream); }
+
+  @media (max-width: 760px) {
+    .find { grid-template-columns: 1fr; }
+    .tiles { grid-template-columns: 1fr 1fr; } .months, .grid2 { grid-template-columns: 1fr; } h1 { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="demo" id="demo-banner" hidden>Demo — made-up people and numbers. Nothing is saved and no e-mail is sent.</div>
+
+<header><div class="wrap top">
+  <div class="brand">Porchlight<i>A YPO Forum</i></div>
+  <span class="who" id="who"></span>
+  <button class="btn ghost sm" id="refresh" hidden>Refresh</button>
+  <button class="btn ghost sm" id="logout" hidden>Sign out</button>
+</div></header>
+
+<!-- Sign-in -->
+<div class="login" id="login" hidden>
+  <div class="eyebrow">Private dashboard</div>
+  <h1 id="login-h">Sign in</h1>
+  <form id="f-login" novalidate>
+    <label class="f"><span>E-mail</span><input type="email" id="l-email" autocomplete="username" required></label>
+    <label class="f"><span>Password</span><input type="password" id="l-pass" autocomplete="current-password" required></label>
+    <button class="btn" type="submit">Sign in</button>
+  </form>
+  <form id="f-code" novalidate hidden>
+    <p>Enter your e-mail and I’ll send a six-digit code to it. Use the code to choose a new password.</p>
+    <label class="f"><span>E-mail</span><input type="email" id="c-email" autocomplete="username" required></label>
+    <button class="btn" type="submit">E-mail me a code</button>
+  </form>
+  <form id="f-set" novalidate hidden>
+    <p>If that address has access, a code is on its way. It works for 10 minutes.</p>
+    <label class="f"><span>Six-digit code</span><input type="text" id="s-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
+    <label class="f"><span>New password (10 characters or more)</span><input type="password" id="s-pass" autocomplete="new-password" required></label>
+    <button class="btn" type="submit">Save password and sign in</button>
+  </form>
+  <div class="msg" id="login-msg" role="status"></div>
+  <button class="linkbtn" id="swap" type="button">First time here, or forgot your password?</button>
+</div>
+
+<main class="wrap" id="app" hidden>
+  <div style="padding:40px 0 34px">
+    <div class="eyebrow" id="role-label">Dashboard</div>
+    <h1>May, June &amp; the summer party</h1>
+    <div class="tiles" id="tiles"></div>
+  </div>
+
+  <section>
+    <h2>Events</h2>
+    <p class="sub">Everything on the books, and the months still being scheduled.</p>
+    <div class="events" id="events"></div>
+  </section>
+
+  <section>
+    <h2>Response rate</h2>
+    <p class="sub">A member counts as having responded for a part (May, June, the summer party) once they have picked at least one date in it.</p>
+    <div class="scroll"><table id="months"></table></div>
+  </section>
+
+  <section id="sec-find">
+    <h2>Find a date</h2>
+    <p class="sub">Pick a month, then a date. You’ll see who can already make it and who would need to move to get everyone onto that one day — and you can write to them from here.</p>
+    <div class="tabs" id="find-months"></div>
+    <div class="find">
+      <div><div id="find-cal"></div><div class="close-list" id="find-close"></div></div>
+      <div id="find-detail"></div>
+    </div>
+  </section>
+
+  <section id="sec-members">
+    <h2>Members</h2>
+    <p class="sub">Send a reminder to anyone who still owes dates. Each reminder tells them how many of the group have answered and which dates are working so far.</p>
+    <div class="bar-actions">
+      <button class="btn" id="remind-all">Remind everyone outstanding</button>
+      <button class="btn ghost" id="remind-sel" disabled>Remind selected</button>
+      <span class="muted small" id="quota"></span>
+    </div>
+    <div class="scroll"><table id="members"></table></div>
+  </section>
+
+  <section id="sec-mail">
+    <h2>E-mails sent</h2>
+    <p class="sub">“Opened” means the e-mail loaded its tracking image or the link in it was used. Some mail apps block images and some load them automatically, so treat the open rate as a guide; clicks are exact.</p>
+    <div class="scroll"><table id="mail"></table></div>
+  </section>
+
+  <section id="sec-users">
+    <h2>Who can sign in</h2>
+    <p class="sub">Viewers see events and response rates only — no names, e-mail addresses or reminders. Add someone’s e-mail here; they choose their own password using “First time here” on the sign-in page.</p>
+    <div class="scroll"><table id="users"></table></div>
+    <form id="f-user" class="bar-actions" novalidate>
+      <input type="email" id="u-email" placeholder="name@example.com" style="max-width:300px" required>
+      <button class="btn ghost" type="submit">Add read-only viewer</button>
+      <span class="msg" id="user-msg" style="margin:0"></span>
+    </form>
+  </section>
+  <div style="height:60px"></div>
+</main>
+
+<div class="veil" id="veil" hidden><div class="modal" id="modal"></div></div>
+
+<script src="../jays.js"></script>
+<script>
+const LIVE_API = ''; // the Apps Script web-app URL; while empty the page runs on sample data
+// Sample data on a local preview, and with ?demo (used by the /tour presentation) on the live site.
+const DEMO = new URLSearchParams(location.search).has('demo');
+const LOCAL = DEMO || !LIVE_API || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const MONTHS = [['2026-12', 'December'], ['2027-01', 'January'], ['2027-02', 'February'], ['2027-03', 'March'], ['2027-05', 'May'], ['2027-06', 'June'], ['summer', 'Summer party']];
+const OPEN = MONTHS.slice(4); // what is being scheduled: forum meetings on weekdays, the party on weekends
+const PERIOD = {
+  '2027-05': { months: ['2027-05'], weekend: false }, '2027-06': { months: ['2027-06'], weekend: false },
+  'summer': { months: ['2027-06', '2027-07', '2027-08'], weekend: true },
+};
+const JAYS = window.JAYS || {};
+const inP = (k, d) => { const p = PERIOD[k]; return !!p && p.months.includes(d.slice(0, 7)) && (new Date(d + 'T12:00:00').getDay() % 6 === 0) === p.weekend; };
+const yearOf = (k) => PERIOD[k] ? PERIOD[k].months[0].slice(0, 4) : k.slice(0, 4);
+const monthName = (mk) => new Date(mk + '-01T12:00:00').toLocaleDateString('en-CA', { month: 'long' });
+const KEY = LOCAL ? 'pl-dash-demo' : 'pl-dash-token'; // the demo never touches a real sign-in
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const day = (d, long) => new Date(d + 'T12:00:00').toLocaleDateString('en-CA', long ? { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' } : { weekday: 'short', month: 'short', day: 'numeric' });
+const when = (ms) => ms ? new Date(ms).toLocaleString('en-CA', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—';
+const say = (id, text, kind) => { const m = $(id); m.textContent = text; m.className = 'msg' + (kind ? ' ' + kind : ''); };
+const ERR = {
+  auth: 'Please sign in again.', forbidden: 'Your account is read-only.', bad_login: 'That e-mail and password don’t match.',
+  locked: 'Too many tries. Wait 15 minutes, or reset your password.', bad_code: 'That code isn’t right, or it has expired. Ask for a new one.',
+  weak_password: 'Please use 10 characters or more.', bad_input: 'Please check what you entered.',
+};
+
+let token = null, D = null;
+try { token = localStorage.getItem(KEY); } catch (e) {}
+if (DEMO) token = 'demo'; // the presentation opens straight into the dashboard
+
+async function api(action, payload = {}) {
+  if (LOCAL) return mock(action, payload);
+  const r = await fetch(LIVE_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token, ...payload }) });
+  return r.json();
+}
+
+/* ---------- sign-in ---------- */
+let mode = 'login', codeEmail = '';
+function showLogin(m) {
+  mode = m;
+  $('app').hidden = true; $('login').hidden = false; $('logout').hidden = true; $('refresh').hidden = true; $('who').textContent = '';
+  $('f-login').hidden = m !== 'login'; $('f-code').hidden = m !== 'code'; $('f-set').hidden = m !== 'set';
+  $('login-h').textContent = m === 'login' ? 'Sign in' : 'Choose a password';
+  $('swap').textContent = m === 'login' ? 'First time here, or forgot your password?' : 'Back to sign in';
+}
+$('swap').addEventListener('click', () => { say('login-msg', ''); showLogin(mode === 'login' ? 'code' : 'login'); });
+
+function signedIn(r) {
+  token = r.token;
+  try { localStorage.setItem(KEY, token); } catch (e) {}
+  $('l-pass').value = ''; $('s-pass').value = ''; $('s-code').value = '';
+  return load();
+}
+async function run(form, msgId, fn) {
+  const b = form.querySelector('button[type=submit]');
+  b.disabled = true; say(msgId, 'One moment…');
+  try { await fn(); } catch (e) { say(msgId, 'Couldn’t reach the server. Please try again.', 'err'); } finally { b.disabled = false; }
+}
+$('f-login').addEventListener('submit', (e) => { e.preventDefault(); run(e.target, 'login-msg', async () => {
+  const r = await api('login', { email: $('l-email').value.trim(), password: $('l-pass').value });
+  if (!r.ok) return say('login-msg', ERR[r.error] || 'Something went wrong.', 'err');
+  say('login-msg', ''); await signedIn(r);
+}); });
+$('f-code').addEventListener('submit', (e) => { e.preventDefault(); run(e.target, 'login-msg', async () => {
+  codeEmail = $('c-email').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(codeEmail)) return say('login-msg', 'Please enter a valid e-mail address.', 'err');
+  await api('code', { email: codeEmail });
+  say('login-msg', ''); showLogin('set'); $('s-code').focus();
+}); });
+$('f-set').addEventListener('submit', (e) => { e.preventDefault(); run(e.target, 'login-msg', async () => {
+  const r = await api('setpw', { email: codeEmail, code: $('s-code').value.trim(), password: $('s-pass').value });
+  if (!r.ok) return say('login-msg', ERR[r.error] || 'Something went wrong.', 'err');
+  say('login-msg', ''); await signedIn(r);
+}); });
+$('logout').addEventListener('click', async () => {
+  try { await api('logout'); } catch (e) {}
+  token = null; D = null; try { localStorage.removeItem(KEY); } catch (e) {}
+  showLogin('login');
+});
+$('refresh').addEventListener('click', load);
+
+async function load() {
+  if (!token) return showLogin('login');
+  $('refresh').disabled = true;
+  try {
+    const r = await api('dash');
+    if (!r.ok) { token = null; try { localStorage.removeItem(KEY); } catch (e) {} return showLogin('login'); }
+    D = r.dash; render();
+  } catch (e) { if (!D) { showLogin('login'); say('login-msg', 'Couldn’t reach the server. Please try again.', 'err'); } }
+  finally { $('refresh').disabled = false; }
+}
+
+/* ---------- rendering ---------- */
+function render() {
+  const admin = D.role === 'admin';
+  $('login').hidden = true; $('app').hidden = false; $('logout').hidden = false; $('refresh').hidden = false;
+  $('who').textContent = D.email + (admin ? '' : ' · read-only');
+  $('role-label').textContent = admin ? 'Dashboard' : 'Read-only view';
+  ['sec-find', 'sec-members', 'sec-mail', 'sec-users'].forEach((id) => { $(id).hidden = !admin; });
+
+  const best = D.months.reduce((a, m) => a + m.responded, 0), cells = D.months.reduce((a, m) => a + m.total, 0);
+  const tiles = [
+    ['Fully answered', `${D.overall.complete}/${D.overall.total}`, `${D.overall.pct}% have answered every part`],
+    ['Responses', `${cells ? Math.round(100 * best / cells) : 0}%`, `${best} of ${cells} answers in, across the three parts`],
+  ];
+  if (admin) tiles.push(
+    ['E-mail open rate', D.mail.sent ? D.mail.openPct + '%' : '—', D.mail.sent ? `${D.mail.opened} of ${D.mail.sent} reminders opened` : 'No reminders sent yet'],
+    ['Link clicks', D.mail.sent ? D.mail.clickPct + '%' : '—', D.mail.sent ? `${D.mail.clicked} of ${D.mail.sent} clicked through` : 'No reminders sent yet']);
+  else tiles.push(['Booked', String(D.events.length), 'meetings on the calendar'], ['Still scheduling', String(OPEN.filter(([k]) => !D.events.some((e) => e.month === k)).length), 'months without a date yet']);
+  $('tiles').innerHTML = tiles.map((t) => `<div class="tile"><div class="eyebrow">${t[0]}</div><b>${t[1]}</b><small>${t[2]}</small></div>`).join('');
+
+  $('events').innerHTML = MONTHS.map(([k, name]) => {
+    const e = D.events.find((x) => x.month === k), s = D.months.find((x) => x.key === k);
+    const year = yearOf(k);
+    if (e) return `<div class="ev on"><div><span class="pill on">Booked</span></div><h3>${esc(e.title)}</h3>
+        <div class="t">${day(e.date, true)}${e.time ? ' · ' + esc(e.time) : ''}</div>
+        <div class="w">${[e.note, e.location].filter(Boolean).map(esc).join(' · ')}</div>
+        ${admin ? `<button class="btn ghost sm" data-book="${k}">Edit</button>` : ''}</div>`;
+    const lead = s && s.top.length ? `Leading: ${day(s.top[0].date)} (${s.top[0].n} of ${s.responded})` : 'No dates in yet';
+    return `<div class="ev"><div><span class="pill">Scheduling</span></div><h3>${name} ${year}</h3>
+        <div class="t">${s ? `${s.responded} of ${s.total} have responded (${s.pct}%)` : ''}</div><div class="w">${lead}</div>
+        ${admin ? `<button class="btn ghost sm" data-book="${k}">Book a date</button>` : ''}</div>`;
+  }).join('');
+
+  $('months').innerHTML = `<tr><th>Part</th><th>Responded</th><th>Rate</th><th>Works for everyone who answered</th><th>Next closest</th></tr>` +
+    D.months.map((m) => `<tr>
+      <td><b>${m.name}</b></td>
+      <td class="num">${m.responded} / ${m.total}</td>
+      <td><span class="num">${m.pct}%</span><div class="bar"><i style="width:${m.pct}%"></i></div></td>
+      <td><div class="chips">${m.allIn.length ? m.allIn.map((d) => `<span class="chip all">${day(d)}</span>`).join('') : '<span class="muted small">None yet</span>'}</div></td>
+      <td><div class="chips">${m.top.filter((t) => t.n < m.responded).slice(0, 4).map((t) => `<span class="chip" ${t.who ? `title="${esc(t.who.join(', '))}"` : ''}>${day(t.date)} · ${t.n}/${m.responded}</span>`).join('') || '<span class="muted small">—</span>'}</div></td>
+    </tr>`).join('');
+
+  if (!admin) return;
+  renderFind();
+  const owing = D.members.filter((m) => m.missing.length);
+  $('remind-all').textContent = owing.length ? `Remind everyone outstanding (${owing.length})` : 'Everyone has answered';
+  $('remind-all').disabled = !owing.length;
+  $('quota').textContent = `${D.quota} e-mails left in today’s Google allowance`;
+  const tagClass = (t) => /Needs/.test(t) ? 'warn' : /Fast|Quick/.test(t) ? 'good' : '';
+  $('members').innerHTML = `<tr><th></th><th>Member</th><th>May · June · Party</th><th>Status</th><th>Reminders</th><th>Replies in</th><th>Last update</th><th></th></tr>` +
+    D.members.map((m) => `<tr>
+      <td>${m.missing.length ? `<input type="checkbox" data-pick="${esc(m.email)}" aria-label="Select ${esc(m.first || m.email)}">` : ''}</td>
+      <td class="name"><b>${esc(m.first || '—')}</b><span>${esc(m.email)}</span></td>
+      <td><div class="dots">${OPEN.map(([k, n]) => { const c = m.later.filter((d) => inP(k, d)).length; return `<span class="dot ${c ? 'on' : ''}" title="${n}: ${c} date${c === 1 ? '' : 's'}">${n.slice(0, 1)}${c || ''}</span>`; }).join('')}</div></td>
+      <td><span class="pill ${tagClass(m.tag)}">${esc(m.tag)}</span></td>
+      <td>${m.reminders ? `${m.reminders} sent · ${m.opened} opened${m.unanswered ? ` · <span style="color:var(--warn)">${m.unanswered} unanswered</span>` : ''}<div class="muted small">last ${when(m.lastReminder)}</div>` : '<span class="muted">None</span>'}</td>
+      <td>${m.avgHours == null ? '<span class="muted">—</span>' : m.avgHours < 1 ? 'under an hour' : m.avgHours < 48 ? Math.round(m.avgHours) + ' h' : Math.round(m.avgHours / 24) + ' days'}</td>
+      <td class="small">${when(m.updated)}</td>
+      <td><div class="row-actions"><button class="btn ghost sm" data-edit="${esc(m.email)}">Edit dates</button>${m.missing.length ? `<button class="btn ghost sm" data-preview="${esc(m.email)}">Remind</button>` : ''}</div></td>
+    </tr>`).join('');
+  $('remind-sel').disabled = true;
+
+  $('mail').innerHTML = D.mail.recent.length ? `<tr><th>Sent</th><th>To</th><th>Subject</th><th>Opened</th><th>Clicked</th></tr>` +
+    D.mail.recent.map((e) => `<tr><td class="small">${when(e.sent)}</td><td>${esc(e.to)}</td><td>${esc(e.subject)}</td>
+      <td>${e.opened ? `<span class="pill good">Opened</span> <span class="small muted">${when(e.opened)}</span>` : '<span class="pill">Not yet</span>'}</td>
+      <td>${e.clicked ? `<span class="pill good">Clicked</span>` : '<span class="muted">—</span>'}</td></tr>`).join('')
+    : '<tr><td class="muted">No reminders sent yet.</td></tr>';
+
+  $('users').innerHTML = `<tr><th>E-mail</th><th>Access</th><th>Password</th><th>Last sign-in</th><th></th></tr>` +
+    D.users.map((u) => `<tr><td>${esc(u.email)}</td><td>${u.role === 'admin' ? 'Full' : 'Read-only'}</td><td>${u.hasPassword ? 'Set' : '<span class="muted">Not set yet</span>'}</td>
+      <td class="small">${when(u.lastLogin)}</td><td>${u.role === 'admin' ? '' : `<button class="btn ghost sm" data-drop="${esc(u.email)}">Remove</button>`}</td></tr>`).join('');
+}
+
+/* ---------- find a date ---------- */
+let findMonth = null, findDate = null;
+const short = (m) => m.first || m.email;
+// For one month: who has answered it, and for each open weekday who is in and who would need to move.
+function monthView(k) {
+  const off = new Set(D.blackout || []), answered = D.members.filter((m) => m.later.some((d) => inP(k, d)));
+  const days = [], cals = [];
+  PERIOD[k].months.forEach((mk) => {
+    const y = +mk.slice(0, 4), mo = +mk.slice(5) - 1, n = new Date(y, mo + 1, 0).getDate(), list = [];
+    for (let d = 1; d <= n; d++) {
+      const key = `${mk}-${String(d).padStart(2, '0')}`;
+      if (!inP(k, key) || off.has(key)) { list.push({ key, d, off: true }); continue; }
+      list.push({ key, d, yes: answered.filter((m) => m.later.includes(key)), no: answered.filter((m) => !m.later.includes(key)) });
+    }
+    cals.push({ title: monthName(mk), first: new Date(y, mo, 1).getDay(), days: list }); days.push(...list);
+  });
+  const ranked = days.filter((x) => !x.off && x.yes.length).sort((a, b) => b.yes.length - a.yes.length || (a.key < b.key ? -1 : 1));
+  return { answered, silent: D.members.filter((m) => !answered.includes(m)), days, ranked, cals };
+}
+function renderFind() {
+  const views = Object.fromEntries(OPEN.map(([k]) => [k, monthView(k)]));
+  const viable = (k) => { const v = views[k]; return v.answered.length && v.ranked.length && v.ranked[0].yes.length === v.answered.length; };
+  const booked = (k) => D.events.some((e) => e.month === k);
+  if (!findMonth) { findMonth = (OPEN.find(([k]) => !booked(k) && views[k].answered.length && !viable(k)) || OPEN.find(([k]) => !booked(k)) || OPEN[0])[0]; findDate = null; }
+  const v = views[findMonth];
+  if (!findDate || !inP(findMonth, findDate)) findDate = v.ranked.length ? v.ranked[0].key : null;
+  $('find-months').innerHTML = OPEN.map(([k, name]) => {
+    const x = views[k], st = booked(k) ? ['good', 'booked'] : !x.answered.length ? ['', 'no answers'] : viable(k) ? ['good', 'has a date'] : ['warn', 'no date yet'];
+    return `<button class="tab ${st[0]}" data-fm="${k}" aria-pressed="${k === findMonth}">${name}<small>${st[1]}</small></button>`;
+  }).join('');
+  $('find-cal').innerHTML = v.cals.map((c) => `${v.cals.length > 1 ? `<div class="cal-title" style="margin-top:14px"><span>${c.title}</span></div>` : ''}<div class="cal-grid heat">` +
+    ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d) => `<div class="dow">${d}</div>`).join('') + '<div></div>'.repeat(c.first) +
+    c.days.map((x) => x.off ? `<button class="day" disabled>${x.d}</button>`
+      : `<button class="day ${v.answered.length && x.yes.length === v.answered.length ? 'all' : ''}" data-fd="${x.key}" aria-pressed="${x.key === findDate}"
+          style="${x.key === findDate || (v.answered.length && x.yes.length === v.answered.length) ? '' : `background:rgba(0,87,183,${v.answered.length ? (0.03 + 0.25 * x.yes.length / v.answered.length).toFixed(2) : 0.03})`}"
+          aria-label="${day(x.key)}: ${x.yes.length} of ${v.answered.length}">${x.d}${JAYS[x.key] ? '<span class="ball" aria-hidden="true"> ⚾</span>' : ''}<small>${x.yes.length}/${v.answered.length}</small></button>`).join('') + '</div>').join('');
+  $('find-close').innerHTML = v.ranked.slice(0, 5).map((x) => `<button data-fd="${x.key}" aria-pressed="${x.key === findDate}"><b>${day(x.key)}</b> · ${x.yes.length} of ${v.answered.length}
+      ${x.no.length ? ` · <span>needs ${x.no.map((m) => esc(short(m))).join(', ')}</span>` : ' · works for everyone who answered'}</button>`).join('');
+  renderFindDetail(v);
+}
+function renderFindDetail(v) {
+  const name = OPEN.find((x) => x[0] === findMonth)[1], x = v.days.find((d) => d.key === findDate);
+  if (!x) { $('find-detail').innerHTML = `<h3>${name}</h3><p class="sub">Nobody has picked a date in ${name} yet. Use “Remind everyone outstanding” below to get answers in first.</p>`; return; }
+  const others = (m) => m.later.filter((d) => inP(findMonth, d)).map((d) => day(d).replace(/^\S+ /, '')).join(', ');
+  const ask = x.no.concat(v.silent);
+  const long = day(x.key, true).replace(/, \d{4}$/, '');
+  const what = findMonth === 'summer' ? 'Porchlight summer party' : `${name} Porchlight forum meeting`, game = JAYS[x.key];
+  const body = `Hi {first},\n\nI’m trying to land our ${what} on ${long}${game && findMonth === 'summer' ? ` (the Blue Jays are at home against the ${game.opp} that day, ${game.time})` : ''}. ` +
+    (x.yes.length ? `${x.yes.length} of the ${v.answered.length} who have answered can already make it, which makes it the closest we have to a day that works for everyone.` : 'It looks like the best candidate so far.') +
+    `\n\nIs there any chance you could make that day work? If you can, please add it to your dates here:\n{link}\n\nIf it truly can’t work, just reply and let me know and I’ll keep looking.\n\nThanks,\nLuke`;
+  $('find-detail').innerHTML = `<h3>${day(x.key, true)}</h3>${JAYS[x.key] ? `<p class="sub">⚾ Blue Jays at home against the ${esc(JAYS[x.key].opp)}, ${esc(JAYS[x.key].time)}.</p>` : ''}
+    <p class="sub">${x.yes.length} of the ${v.answered.length} who answered for ${name} can make it${x.no.length ? `; ${x.no.length} would need to move` : ''}${v.silent.length ? `; ${v.silent.length} haven’t answered for ${name}` : ''}.</p>
+    <div class="grp"><div class="eyebrow">Can make it</div><div class="chips">${x.yes.map((m) => `<span class="chip all">${esc(short(m))}</span>`).join('') || '<span class="muted small">Nobody yet</span>'}</div></div>
+    ${x.no.length ? `<div class="grp"><div class="eyebrow">Would need to become available</div>${x.no.map((m) => `<div class="person"><b>${esc(short(m))}</b>
+        <div>Offered instead: ${others(m)}</div>${m.ooo ? `<div>Out of office note: ${esc(m.ooo)}</div>` : ''}</div>`).join('')}</div>` : ''}
+    ${v.silent.length ? `<div class="grp"><div class="eyebrow">No dates in for ${name} yet</div>${v.silent.map((m) => `<div class="person quiet"><b>${esc(short(m))}</b>${m.ooo ? `<div>Out of office note: ${esc(m.ooo)}</div>` : ''}</div>`).join('')}</div>` : ''}
+    ${ask.length ? `<div class="draft"><div class="eyebrow">Ask them to make ${day(x.key)} work</div>
+      <div class="to" id="ask-to">${ask.map((m) => `<label><input type="checkbox" value="${esc(m.email)}" ${m.email === D.email ? '' : 'checked'}>${esc(short(m))}${m.email === D.email ? ' (you)' : ''}</label>`).join('')}</div>
+      <label class="f"><span>Subject</span><input type="text" id="ask-subject" maxlength="150" value="${esc(`Porchlight — could ${day(x.key)} work for you?`)}"></label>
+      <label class="f"><span>Message — {first} becomes each person’s name, {link} their link to the form</span><textarea id="ask-body" maxlength="4000">${esc(body)}</textarea></label>
+      <div class="bar-actions"><button class="btn" id="ask-go"></button><span class="msg" id="ask-msg" style="margin:0"></span></div></div>`
+      : `<p class="sub" style="margin-top:18px">Everyone can make this date. Book it under Events above.</p>`}`;
+  askLabel();
+}
+const askPicks = () => [...document.querySelectorAll('#ask-to input:checked')].map((c) => c.value);
+function askLabel() { const b = $('ask-go'); if (!b) return; const n = askPicks().length; b.textContent = n ? `Send to ${n} ${n === 1 ? 'person' : 'people'}, from luke@shed.vc` : 'Pick someone to send to'; b.disabled = !n; }
+$('sec-find').addEventListener('change', (e) => { if (e.target.closest('#ask-to')) askLabel(); });
+$('sec-find').addEventListener('click', async (e) => {
+  const m = e.target.closest('[data-fm]'), d = e.target.closest('[data-fd]');
+  if (m) { findMonth = m.dataset.fm; findDate = null; return renderFind(); }
+  if (d) { findDate = d.dataset.fd; return renderFind(); }
+  if (e.target.id !== 'ask-go') return;
+  const emails = askPicks(), subject = $('ask-subject').value.trim(), body = $('ask-body').value.trim();
+  if (!subject || !body) return say('ask-msg', 'Please fill in the subject and the message.', 'err');
+  const r = await act('ask', { emails, subject, body }, 'ask-msg', e.target);
+  if (r) say('ask-msg', `Sent to ${r.sent.length} ${r.sent.length === 1 ? 'person' : 'people'}. Opens and clicks show under “E-mails sent”.`, 'ok');
+});
+
+/* ---------- modals ---------- */
+const closeModal = () => { $('veil').hidden = true; $('modal').innerHTML = ''; };
+function openModal(html, narrow) { $('modal').className = 'modal' + (narrow ? ' narrow' : ''); $('modal').innerHTML = html; $('veil').hidden = false; }
+$('veil').addEventListener('click', (e) => { if (e.target === $('veil') || e.target.closest('[data-close]')) closeModal(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('veil').hidden) closeModal(); });
+
+async function act(action, payload, msgId, btn) {
+  if (btn) btn.disabled = true;
+  if (msgId) say(msgId, 'Working…');
+  try {
+    const r = await api(action, payload);
+    if (!r.ok) { if (msgId) say(msgId, ERR[r.error] || 'Something went wrong.', 'err'); return null; }
+    if (r.dash) { D = r.dash; render(); }
+    return r;
+  } catch (e) { if (msgId) say(msgId, 'Couldn’t reach the server. Please try again.', 'err'); return null; }
+  finally { if (btn) btn.disabled = false; }
+}
+
+// Reminders: always show exactly what will go out, and to whom, before anything is sent.
+async function remindFlow(emails) {
+  if (!emails.length) return;
+  openModal('<h2>Preparing the reminder…</h2>', true);
+  const r = await api('preview', { email: emails[0] }).catch(() => null);
+  if (!r || !r.ok) return openModal('<h2>Couldn’t build the reminder</h2><div class="foot"><button class="btn ghost" data-close>Close</button></div>', true);
+  const names = emails.map((e) => { const m = D.members.find((x) => x.email === e); return esc(m && m.first ? `${m.first} <${e}>` : e); });
+  openModal(`<div class="eyebrow">Send reminder</div><h2>${emails.length === 1 ? 'One e-mail' : emails.length + ' e-mails'}, from luke@shed.vc</h2>
+    <p class="sub">To: ${names.join(', ')}</p>
+    ${emails.length > 1 ? `<p class="sub small">Each person’s e-mail lists the months they personally still owe. This is the one for ${names[0]}:</p>` : ''}
+    <pre><b>${esc(r.subject)}</b>\n\n${esc(r.text)}</pre>
+    <div class="foot"><span class="msg" id="send-msg" style="margin:0 auto 0 0"></span><button class="btn ghost" data-close>Cancel</button><button class="btn" id="send-go">Send ${emails.length === 1 ? 'it' : 'all ' + emails.length}</button></div>`, true);
+  $('send-go').addEventListener('click', async (e) => {
+    const res = await act('remind', { emails }, 'send-msg', e.target);
+    if (!res) return;
+    openModal(`<h2>Sent to ${res.sent.length} ${res.sent.length === 1 ? 'person' : 'people'}</h2>
+      ${res.skipped.length ? `<p class="sub">Skipped (already complete): ${res.skipped.map(esc).join(', ')}</p>` : ''}
+      <p class="sub">Opens and clicks will show up under “E-mails sent”.</p><div class="foot"><button class="btn" data-close>Done</button></div>`, true);
+  });
+}
+
+// Edit a member's availability on their behalf.
+function editFlow(email) {
+  const m = D.members.find((x) => x.email === email);
+  const picked = new Set(m.later), off = new Set(D.blackout || []);
+  const dows = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d) => `<div class="dow">${d}</div>`).join('');
+  const cals = () => OPEN.map(([k, name]) => PERIOD[k].months.map((mk) => {
+    const y = +mk.slice(0, 4), mo = +mk.slice(5) - 1, first = new Date(y, mo, 1).getDay(), n = new Date(y, mo + 1, 0).getDate();
+    let cells = '<div></div>'.repeat(first), c = 0;
+    for (let d = 1; d <= n; d++) {
+      const key = `${mk}-${String(d).padStart(2, '0')}`, no = !inP(k, key) || off.has(key), on = !no && picked.has(key);
+      if (on) c++;
+      cells += `<button type="button" class="day" data-date="${key}" aria-pressed="${on}" ${no ? 'disabled' : ''}>${d}</button>`;
+    }
+    return `<div><div class="cal-title"><span>${PERIOD[k].weekend ? monthName(mk) + ' · party weekends' : name + ' · forum'}</span><small>${c} selected</small></div><div class="cal-grid">${dows}${cells}</div></div>`;
+  }).join('')).join('');
+  openModal(`<div class="eyebrow">Edit availability</div><h2>${esc(m.first || m.email)}</h2>
+    <p class="sub">${esc(m.email)} · changes are saved as made by you, and the member sees them next time they open the form.</p>
+    <div class="grid2">
+      <label class="f"><span>First name</span><input type="text" id="e-first" maxlength="40" value="${esc(m.first)}"></label>
+      <label class="f"><span>Out of office notes</span><input type="text" id="e-ooo" maxlength="600" value="${esc(m.ooo)}"></label>
+    </div>
+    <div class="months" id="e-cals">${cals()}</div>
+    <div class="foot"><span class="msg" id="edit-msg" style="margin:0 auto 0 0"></span><button class="btn ghost" data-close>Cancel</button><button class="btn" id="edit-go">Save</button></div>`);
+  $('e-cals').addEventListener('click', (e) => {
+    const b = e.target.closest('.day'); if (!b || b.disabled) return;
+    picked.has(b.dataset.date) ? picked.delete(b.dataset.date) : picked.add(b.dataset.date);
+    $('e-cals').innerHTML = cals();
+  });
+  $('edit-go').addEventListener('click', async (e) => {
+    const first = $('e-first').value.trim();
+    if (!first) return say('edit-msg', 'Please enter a first name.', 'err');
+    if (await act('save', { email, first, later: [...picked].sort(), ooo: $('e-ooo').value.trim() }, 'edit-msg', e.target)) closeModal();
+  });
+}
+
+// Book (or change, or clear) the date for a month.
+function bookFlow(k) {
+  const e = D.events.find((x) => x.month === k) || {}, s = D.months.find((x) => x.key === k);
+  const name = MONTHS.find((x) => x[0] === k)[1], ms = PERIOD[k] ? PERIOD[k].months : [k], end = ms[ms.length - 1];
+  const min = ms[0] + '-01', max = end + '-' + new Date(+end.slice(0, 4), +end.slice(5), 0).getDate();
+  openModal(`<div class="eyebrow">${e.date ? 'Edit booking' : 'Book a date'}</div><h2>${name} ${yearOf(k)}</h2>
+    ${s && s.top.length ? `<p class="sub">Best so far: ${s.top.slice(0, 4).map((t) => `${day(t.date)} (${t.n}/${s.responded})`).join(', ')}</p>` : ''}
+    <p class="sub small">Once booked, it shows at the top of the members’ page. No calendar invite is sent from here.</p>
+    <div class="grid2">
+      <label class="f"><span>Date</span><input type="date" id="b-date" min="${min}" max="${max}" value="${esc(e.date || '')}"></label>
+      <label class="f"><span>Time</span><input type="text" id="b-time" maxlength="40" placeholder="12:00 – 5:00pm" value="${esc(e.time || '')}"></label>
+      <label class="f"><span>Title</span><input type="text" id="b-title" maxlength="80" value="${esc(e.title || (k === 'summer' ? 'Summer party' : 'Forum meeting'))}"></label>
+      <label class="f"><span>Note</span><input type="text" id="b-note" maxlength="200" placeholder="Hosted by …" value="${esc(e.note || '')}"></label>
+    </div>
+    <label class="f"><span>Location</span><input type="text" id="b-loc" maxlength="200" value="${esc(e.location || '')}"></label>
+    <div class="foot"><span class="msg" id="book-msg" style="margin:0 auto 0 0"></span>
+      ${e.date ? '<button class="btn ghost" id="book-clear">Remove booking</button>' : ''}<button class="btn ghost" data-close>Cancel</button><button class="btn" id="book-go">Save</button></div>`, true);
+  $('book-go').addEventListener('click', async (ev) => {
+    if (!$('b-date').value) return say('book-msg', 'Please pick the date.', 'err');
+    if (await act('book', { month: k, date: $('b-date').value, time: $('b-time').value.trim(), title: $('b-title').value.trim(), note: $('b-note').value.trim(), location: $('b-loc').value.trim() }, 'book-msg', ev.target)) closeModal();
+  });
+  if (e.date) $('book-clear').addEventListener('click', async (ev) => { if (await act('book', { month: k, date: '' }, 'book-msg', ev.target)) closeModal(); });
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-edit],[data-preview],[data-book],[data-drop]');
+  if (!t || !D) return;
+  if (t.dataset.edit) editFlow(t.dataset.edit);
+  else if (t.dataset.preview) remindFlow([t.dataset.preview]);
+  else if (t.dataset.book) bookFlow(t.dataset.book);
+  else if (t.dataset.drop) act('user', { email: t.dataset.drop, remove: true }, 'user-msg', t);
+});
+const picks = () => [...document.querySelectorAll('[data-pick]:checked')].map((c) => c.dataset.pick);
+$('members').addEventListener('change', () => { const n = picks().length; $('remind-sel').disabled = !n; $('remind-sel').textContent = n ? `Remind selected (${n})` : 'Remind selected'; });
+$('remind-sel').addEventListener('click', () => remindFlow(picks()));
+$('remind-all').addEventListener('click', () => remindFlow(D.members.filter((m) => m.missing.length).map((m) => m.email)));
+$('f-user').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = $('u-email').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say('user-msg', 'Please enter a valid e-mail address.', 'err');
+  if (await act('user', { email, role: 'viewer' }, 'user-msg', e.target.querySelector('button'))) { $('u-email').value = ''; say('user-msg', 'Added. They can now choose a password from the sign-in page.', 'ok'); }
+});
+
+/* ---------- local preview: sample data, nothing real ---------- */
+const M = LOCAL ? (() => {
+  const H = 3600000, now = Date.now();
+  const mk = (first, later, extra) => Object.assign({ email: first.toLowerCase() + '@example.com', first, later, ooo: '', host: false, hostWhere: '', updated: now - 40 * H, created: now - 200 * H }, extra);
+  return {
+    viewer: false,
+    people: [
+      mk('Avery', ['2027-05-11', '2027-05-12', '2027-05-18', '2027-06-08', '2027-06-15', '2027-06-12', '2027-07-17', '2027-07-24', '2027-08-07']),
+      mk('Blake', ['2027-05-11', '2027-05-18', '2027-05-19', '2027-06-15', '2027-06-16', '2027-07-17', '2027-07-18', '2027-08-21']),
+      mk('Casey', ['2027-05-04', '2027-05-11', '2027-05-18', '2027-06-08', '2027-06-09']),
+      mk('Devon', ['2027-05-11', '2027-05-18', '2027-06-08', '2027-06-22', '2027-07-17', '2027-08-07'], { updated: now - 5 * H }),
+      mk('Emery', []),
+      Object.assign(mk('Finley', []), { first: '', updated: 0, created: 0, none: true }),
+    ],
+    events: [
+      { month: '2026-12', title: 'Forum meeting and spousal dinner', date: '2026-12-16', time: 'Forum 12:00 – 5:00pm · dinner from 5:00pm', location: 'A member’s house · dinner at a country inn', note: '' },
+      { month: '2027-01', title: 'Forum retreat', date: '2027-01-12', time: 'through Friday, January 15', location: 'California', note: '' },
+      { month: '2027-02', title: 'Forum meeting', date: '2027-02-23', time: '12:00 – 10:00pm', location: 'Downtown boardroom', note: '' },
+      { month: '2027-03', title: 'Forum meeting', date: '2027-03-30', time: '12:00 – 5:00pm', location: 'Location to be confirmed', note: '' },
+    ],
+    mails: [
+      { to: 'devon@example.com', subject: 'Porchlight — your availability for the summer party', sent: now - 30 * H, opened: now - 28 * H, opens: 2, clicked: now - 28 * H, reply: now - 5 * H },
+      { to: 'emery@example.com', subject: 'Porchlight — your availability for May, June and the summer party', sent: now - 30 * H, opened: now - 20 * H, opens: 1, clicked: 0 },
+      { to: 'finley@example.com', subject: 'Porchlight — your availability for May, June and the summer party', sent: now - 30 * H, opened: 0, opens: 0, clicked: 0 },
+    ],
+    users: [{ email: 'luke@shed.vc', role: 'admin', hasPassword: true, lastLogin: now }],
+  };
+})() : null;
+
+function mock(action, p) {
+  const stats = () => OPEN.map(([key, name]) => {
+    const tally = {}; let responded = 0;
+    M.people.forEach((r) => { const ds = r.later.filter((d) => inP(key, d)); if (ds.length) responded++; ds.forEach((d) => (tally[d] = tally[d] || []).push(r.first)); });
+    const order = Object.keys(tally).sort((a, b) => tally[b].length - tally[a].length || (a < b ? -1 : 1));
+    return { key, name, responded, total: M.people.length, pct: Math.round(100 * responded / M.people.length),
+      allIn: order.filter((d) => tally[d].length === responded), top: order.slice(0, 8).map((d) => ({ date: d, n: tally[d].length, who: tally[d] })) };
+  });
+  const miss = (r) => OPEN.filter(([k]) => !r.later.some((d) => inP(k, d)));
+  const dash = () => {
+    const months = stats(), complete = M.people.filter((r) => !miss(r).length).length;
+    const overall = { complete, total: M.people.length, pct: Math.round(100 * complete / M.people.length) };
+    if (M.viewer) return { role: 'viewer', email: 'sophia@example.com', overall, events: M.events, months: months.map((m) => ({ ...m, top: m.top.map((t) => ({ date: t.date, n: t.n })) })) };
+    const opened = M.mails.filter((e) => e.opened).length, clicked = M.mails.filter((e) => e.clicked).length;
+    return { role: 'admin', email: 'luke@shed.vc', overall, events: M.events, months, blackout: [],
+      members: M.people.map((r) => {
+        const mails = M.mails.filter((e) => e.to === r.email), lags = mails.filter((e) => e.reply).map((e) => (e.reply - e.sent) / 3600000), un = mails.length - lags.length;
+        const missing = miss(r).map((x) => x[0]), avg = lags.length ? lags.reduce((a, b) => a + b, 0) / lags.length : null;
+        const tag = !missing.length ? (!mails.length ? 'Fast — no reminder needed' : avg !== null && avg <= 24 ? 'Quick after a reminder' : `Needed ${mails.length} reminder${mails.length === 1 ? '' : 's'}`) : un ? 'Needs follow-up' : r.none ? 'Not started' : 'Partly done';
+        return { email: r.email, first: r.first, later: r.later, ooo: r.ooo, host: r.host, hostWhere: r.hostWhere, created: r.created, updated: r.updated, missing,
+          reminders: mails.length, unanswered: un, opened: mails.filter((e) => e.opened).length, lastReminder: mails.length ? mails[mails.length - 1].sent : 0, avgHours: avg, tag };
+      }),
+      mail: { sent: M.mails.length, opened, clicked, openPct: M.mails.length ? Math.round(100 * opened / M.mails.length) : 0, clickPct: M.mails.length ? Math.round(100 * clicked / M.mails.length) : 0, recent: M.mails.slice().reverse() },
+      users: M.users, quota: 1500 };
+  };
+  if (action === 'login' || action === 'setpw') { M.viewer = /sophia/i.test(p.email || ''); return { ok: true, token: 'demo' }; }
+  if (action === 'code' || action === 'logout') return { ok: true };
+  if (action === 'dash') return { ok: true, dash: dash() };
+  if (action === 'preview') {
+    const r = M.people.find((x) => x.email === p.email), need = miss(r).map((x) => x[0] === 'summer' ? 'the summer party' : x[1]);
+    const list = need.length < 2 ? need.join('') : need.slice(0, -1).join(', ') + ' and ' + need[need.length - 1];
+    const lines = stats().map((s) => !s.responded ? `${s.name} — nobody has answered yet, so every open date is in play.`
+      : s.allIn.length ? `${s.name} — ${s.responded}/${s.total} folks have responded so far and the dates that work for ${s.responded === 1 ? 'them' : 'all ' + s.responded} so far are: ${s.allIn.map((d) => day(d)).join(', ')}.`
+      : `${s.name} — ${s.responded}/${s.total} folks have responded so far. No single date works for all ${s.responded} yet; the closest are: ${s.top.slice(0, 3).map((t) => `${day(t.date)} (${t.n} of ${s.responded})`).join(', ')}.`);
+    return { ok: true, subject: 'Porchlight — your availability for ' + list,
+      text: [`Hi ${r.first || 'there'},`, '', `We’re putting the May and June Porchlight forum meetings and our summer party on the calendar, and I still need your availability for ${list}.`, '', 'Here is where the group stands:', '']
+        .concat(lines.map((l) => '• ' + l), ['', 'Please try to prioritize availability on one or more of these dates.', '', 'Add your dates (it takes about two minutes):', 'https://porchlight.shed.vc/', '', 'Thanks,', 'Luke']).join('\n') };
+  }
+  if (action === 'remind') {
+    const sent = [], skipped = [];
+    p.emails.forEach((e) => { const r = M.people.find((x) => x.email === e); if (!r || !miss(r).length) return skipped.push(e);
+      M.mails.push({ to: e, subject: 'Porchlight — your availability', sent: Date.now(), opened: 0, opens: 0, clicked: 0 }); sent.push(e); });
+    return { ok: true, sent, skipped, dash: dash() };
+  }
+  if (action === 'ask') { p.emails.forEach((e) => M.mails.push({ to: e, subject: p.subject, sent: Date.now(), opened: 0, opens: 0, clicked: 0 })); return { ok: true, sent: p.emails, dash: dash() }; }
+  if (action === 'save') { const r = M.people.find((x) => x.email === p.email); r.first = p.first; r.later = p.later; r.ooo = p.ooo; r.none = false; r.updated = Date.now(); return { ok: true, dash: dash() }; }
+  if (action === 'book') { M.events = M.events.filter((e) => e.month !== p.month); if (p.date) M.events.push({ month: p.month, title: p.title, date: p.date, time: p.time, location: p.location, note: p.note }); return { ok: true, dash: dash() }; }
+  if (action === 'user') { M.users = M.users.filter((u) => u.email !== p.email); if (!p.remove) M.users.push({ email: p.email, role: 'viewer', hasPassword: false, lastLogin: 0 }); return { ok: true, dash: dash() }; }
+  return { ok: false, error: 'unknown' };
+}
+
+if (LOCAL) $('demo-banner').hidden = false;
+load();
+</script>
+</body>
+</html>
