@@ -17,7 +17,7 @@
 
 const TZ = 'America/Toronto';
 const SITE = 'https://porchlight.shed.vc/';
-const EXEC = ''; // the deployed web-app URL (used for the open-tracking image)
+const EXEC = 'https://script.google.com/macros/s/AKfycbywSGboO_EPQwyp3sPzX3SoC6RoTTYdTLm_2yX26A4BsOYc9pgau6HAgmrusaisB640xg/exec'; // the deployed web-app URL (used for the open-tracking image)
 const OWNER = 'luke@shed.vc'; // always an admin
 const BLACKOUT = [12, 13, 14, 15, 27]; // January 2027 (weekends are blocked too)
 const HOLD_TITLE = 'Hampton Commitment';

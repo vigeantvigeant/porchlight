@@ -248,7 +248,7 @@
 <script>
 /* The Google Apps Script web-app URL (see _backend/Code.gs). While it is empty, on a local
    preview, or with ?demo, the page runs on this browser's storage and never calls the backend. */
-const LIVE_API = '';
+const LIVE_API = 'https://script.google.com/macros/s/AKfycbywSGboO_EPQwyp3sPzX3SoC6RoTTYdTLm_2yX26A4BsOYc9pgau6HAgmrusaisB640xg/exec';
 const DEMO = new URLSearchParams(location.search).has('demo');
 const API_URL = DEMO || !LIVE_API || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? '' : LIVE_API;
 const STORE = DEMO ? 'porchlight-tour' : 'porchlight-demo';

@@ -250,7 +250,7 @@
 
 <script src="../jays.js"></script>
 <script>
-const LIVE_API = ''; // the Apps Script web-app URL; while empty the page runs on sample data
+const LIVE_API = 'https://script.google.com/macros/s/AKfycbywSGboO_EPQwyp3sPzX3SoC6RoTTYdTLm_2yX26A4BsOYc9pgau6HAgmrusaisB640xg/exec'; // the Apps Script web-app URL; while empty the page runs on sample data
 // Sample data on a local preview, and with ?demo (used by the /tour presentation) on the live site.
 const DEMO = new URLSearchParams(location.search).has('demo');
 const LOCAL = DEMO || !LIVE_API || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
